@@ -262,7 +262,7 @@
       "uid": "__expr__"
      },
      "type": "math",
-     "expression": "100*(1-$RB/($RA*0.0009999999999999432))"
+     "expression": "100*(1-$RB/($RA*0.001))"
     }
    ],
    "gridPos": {
@@ -403,7 +403,7 @@
       "uid": "__expr__"
      },
      "type": "math",
-     "expression": "($RB/$RA)/0.0009999999999999432"
+     "expression": "($RB/$RA)/0.001"
     }
    ],
    "gridPos": {
@@ -544,7 +544,7 @@
       "uid": "__expr__"
      },
      "type": "math",
-     "expression": "($RB/$RA)/0.0009999999999999432"
+     "expression": "($RB/$RA)/0.001"
     }
    ],
    "gridPos": {

@@ -4,7 +4,7 @@ from . import panels as p
 
 def slo_expressions(target_pct):
     """Server-side math used by the SLO stats. Inputs RA (requests) and RB (5xx errors) are summed series."""
-    budget = (100 - target_pct) / 100
+    budget = round((100 - target_pct) / 100, 6)  # 0.001, no float noise
     return {"availability": "100*(1-$RB/$RA)",
             "budget_left": f"100*(1-$RB/($RA*{budget}))",
             "burn_rate": f"($RB/$RA)/{budget}"}
