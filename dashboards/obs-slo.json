@@ -1,0 +1,856 @@
+{
+ "uid": "obs-slo",
+ "title": "Observability - Reliability (SLO)",
+ "tags": [
+  "observability-as-code"
+ ],
+ "schemaVersion": 39,
+ "version": 1,
+ "editable": false,
+ "refresh": "5m",
+ "timezone": "",
+ "time": {
+  "from": "now-30d",
+  "to": "now"
+ },
+ "panels": [
+  {
+   "type": "text",
+   "title": "",
+   "gridPos": {
+    "x": 0,
+    "y": 0,
+    "w": 24,
+    "h": 3
+   },
+   "options": {
+    "mode": "markdown",
+    "content": "# Reliability (SLO)\nTarget: **99.9%** of requests succeed (no 5xx). Error budget = the share allowed to fail."
+   },
+   "id": 1
+  },
+  {
+   "type": "stat",
+   "title": "Availability (30 days)",
+   "description": "",
+   "datasource": {
+    "type": "cloudwatch",
+    "uid": "cloudwatch"
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "datasource": {
+      "type": "cloudwatch",
+      "uid": "cloudwatch"
+     },
+     "queryMode": "Metrics",
+     "region": "ap-south-1",
+     "namespace": "AWS/ApplicationELB",
+     "metricName": "RequestCount",
+     "dimensions": {
+      "LoadBalancer": [
+       "app/example-api-alb/0123456789abcdef"
+      ]
+     },
+     "statistic": "Sum",
+     "period": "86400",
+     "matchExact": true,
+     "metricQueryType": 0,
+     "metricEditorMode": 0,
+     "id": "",
+     "label": "",
+     "hide": true
+    },
+    {
+     "refId": "B",
+     "datasource": {
+      "type": "cloudwatch",
+      "uid": "cloudwatch"
+     },
+     "queryMode": "Metrics",
+     "region": "ap-south-1",
+     "namespace": "AWS/ApplicationELB",
+     "metricName": "HTTPCode_Target_5XX_Count",
+     "dimensions": {
+      "LoadBalancer": [
+       "app/example-api-alb/0123456789abcdef"
+      ]
+     },
+     "statistic": "Sum",
+     "period": "86400",
+     "matchExact": true,
+     "metricQueryType": 0,
+     "metricEditorMode": 0,
+     "id": "",
+     "label": "",
+     "hide": true
+    },
+    {
+     "refId": "RA",
+     "datasource": {
+      "type": "__expr__",
+      "uid": "__expr__"
+     },
+     "type": "reduce",
+     "expression": "A",
+     "reducer": "sum",
+     "settings": {
+      "mode": "dropNN"
+     },
+     "hide": true
+    },
+    {
+     "refId": "RB",
+     "datasource": {
+      "type": "__expr__",
+      "uid": "__expr__"
+     },
+     "type": "reduce",
+     "expression": "B",
+     "reducer": "sum",
+     "settings": {
+      "mode": "dropNN"
+     },
+     "hide": true
+    },
+    {
+     "refId": "D",
+     "datasource": {
+      "type": "__expr__",
+      "uid": "__expr__"
+     },
+     "type": "math",
+     "expression": "100*(1-$RB/$RA)"
+    }
+   ],
+   "gridPos": {
+    "x": 0,
+    "y": 3,
+    "w": 6,
+    "h": 5
+   },
+   "options": {
+    "colorMode": "value",
+    "graphMode": "none",
+    "reduceOptions": {
+     "calcs": [
+      "lastNotNull"
+     ]
+    }
+   },
+   "fieldConfig": {
+    "defaults": {
+     "unit": "percent",
+     "thresholds": {
+      "mode": "absolute",
+      "steps": [
+       {
+        "color": "red",
+        "value": null
+       },
+       {
+        "color": "orange",
+        "value": 99.5
+       },
+       {
+        "color": "green",
+        "value": 99.9
+       }
+      ]
+     },
+     "color": {
+      "mode": "thresholds"
+     },
+     "decimals": 3
+    },
+    "overrides": []
+   },
+   "timeFrom": "30d",
+   "hideTimeOverride": true,
+   "id": 2
+  },
+  {
+   "type": "stat",
+   "title": "Error budget left (30 days)",
+   "description": "100% = no failures, 0% = budget spent, negative = target missed.",
+   "datasource": {
+    "type": "cloudwatch",
+    "uid": "cloudwatch"
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "datasource": {
+      "type": "cloudwatch",
+      "uid": "cloudwatch"
+     },
+     "queryMode": "Metrics",
+     "region": "ap-south-1",
+     "namespace": "AWS/ApplicationELB",
+     "metricName": "RequestCount",
+     "dimensions": {
+      "LoadBalancer": [
+       "app/example-api-alb/0123456789abcdef"
+      ]
+     },
+     "statistic": "Sum",
+     "period": "86400",
+     "matchExact": true,
+     "metricQueryType": 0,
+     "metricEditorMode": 0,
+     "id": "",
+     "label": "",
+     "hide": true
+    },
+    {
+     "refId": "B",
+     "datasource": {
+      "type": "cloudwatch",
+      "uid": "cloudwatch"
+     },
+     "queryMode": "Metrics",
+     "region": "ap-south-1",
+     "namespace": "AWS/ApplicationELB",
+     "metricName": "HTTPCode_Target_5XX_Count",
+     "dimensions": {
+      "LoadBalancer": [
+       "app/example-api-alb/0123456789abcdef"
+      ]
+     },
+     "statistic": "Sum",
+     "period": "86400",
+     "matchExact": true,
+     "metricQueryType": 0,
+     "metricEditorMode": 0,
+     "id": "",
+     "label": "",
+     "hide": true
+    },
+    {
+     "refId": "RA",
+     "datasource": {
+      "type": "__expr__",
+      "uid": "__expr__"
+     },
+     "type": "reduce",
+     "expression": "A",
+     "reducer": "sum",
+     "settings": {
+      "mode": "dropNN"
+     },
+     "hide": true
+    },
+    {
+     "refId": "RB",
+     "datasource": {
+      "type": "__expr__",
+      "uid": "__expr__"
+     },
+     "type": "reduce",
+     "expression": "B",
+     "reducer": "sum",
+     "settings": {
+      "mode": "dropNN"
+     },
+     "hide": true
+    },
+    {
+     "refId": "D",
+     "datasource": {
+      "type": "__expr__",
+      "uid": "__expr__"
+     },
+     "type": "math",
+     "expression": "100*(1-$RB/($RA*0.0009999999999999432))"
+    }
+   ],
+   "gridPos": {
+    "x": 6,
+    "y": 3,
+    "w": 6,
+    "h": 5
+   },
+   "options": {
+    "colorMode": "value",
+    "graphMode": "none",
+    "reduceOptions": {
+     "calcs": [
+      "lastNotNull"
+     ]
+    }
+   },
+   "fieldConfig": {
+    "defaults": {
+     "unit": "percent",
+     "thresholds": {
+      "mode": "absolute",
+      "steps": [
+       {
+        "color": "red",
+        "value": null
+       },
+       {
+        "color": "orange",
+        "value": 20
+       },
+       {
+        "color": "green",
+        "value": 50
+       }
+      ]
+     },
+     "color": {
+      "mode": "thresholds"
+     },
+     "decimals": 0
+    },
+    "overrides": []
+   },
+   "timeFrom": "30d",
+   "hideTimeOverride": true,
+   "id": 3
+  },
+  {
+   "type": "stat",
+   "title": "Burn rate (1 hour)",
+   "description": "1x = exactly on target; 6x drains a 30-day budget in 5 days.",
+   "datasource": {
+    "type": "cloudwatch",
+    "uid": "cloudwatch"
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "datasource": {
+      "type": "cloudwatch",
+      "uid": "cloudwatch"
+     },
+     "queryMode": "Metrics",
+     "region": "ap-south-1",
+     "namespace": "AWS/ApplicationELB",
+     "metricName": "RequestCount",
+     "dimensions": {
+      "LoadBalancer": [
+       "app/example-api-alb/0123456789abcdef"
+      ]
+     },
+     "statistic": "Sum",
+     "period": "300",
+     "matchExact": true,
+     "metricQueryType": 0,
+     "metricEditorMode": 0,
+     "id": "",
+     "label": "",
+     "hide": true
+    },
+    {
+     "refId": "B",
+     "datasource": {
+      "type": "cloudwatch",
+      "uid": "cloudwatch"
+     },
+     "queryMode": "Metrics",
+     "region": "ap-south-1",
+     "namespace": "AWS/ApplicationELB",
+     "metricName": "HTTPCode_Target_5XX_Count",
+     "dimensions": {
+      "LoadBalancer": [
+       "app/example-api-alb/0123456789abcdef"
+      ]
+     },
+     "statistic": "Sum",
+     "period": "300",
+     "matchExact": true,
+     "metricQueryType": 0,
+     "metricEditorMode": 0,
+     "id": "",
+     "label": "",
+     "hide": true
+    },
+    {
+     "refId": "RA",
+     "datasource": {
+      "type": "__expr__",
+      "uid": "__expr__"
+     },
+     "type": "reduce",
+     "expression": "A",
+     "reducer": "sum",
+     "settings": {
+      "mode": "dropNN"
+     },
+     "hide": true
+    },
+    {
+     "refId": "RB",
+     "datasource": {
+      "type": "__expr__",
+      "uid": "__expr__"
+     },
+     "type": "reduce",
+     "expression": "B",
+     "reducer": "sum",
+     "settings": {
+      "mode": "dropNN"
+     },
+     "hide": true
+    },
+    {
+     "refId": "D",
+     "datasource": {
+      "type": "__expr__",
+      "uid": "__expr__"
+     },
+     "type": "math",
+     "expression": "($RB/$RA)/0.0009999999999999432"
+    }
+   ],
+   "gridPos": {
+    "x": 12,
+    "y": 3,
+    "w": 6,
+    "h": 5
+   },
+   "options": {
+    "colorMode": "value",
+    "graphMode": "none",
+    "reduceOptions": {
+     "calcs": [
+      "lastNotNull"
+     ]
+    }
+   },
+   "fieldConfig": {
+    "defaults": {
+     "unit": "short",
+     "thresholds": {
+      "mode": "absolute",
+      "steps": [
+       {
+        "color": "green",
+        "value": null
+       },
+       {
+        "color": "orange",
+        "value": 2
+       },
+       {
+        "color": "red",
+        "value": 6
+       }
+      ]
+     },
+     "color": {
+      "mode": "thresholds"
+     },
+     "decimals": 1
+    },
+    "overrides": []
+   },
+   "timeFrom": "1h",
+   "hideTimeOverride": true,
+   "id": 4
+  },
+  {
+   "type": "stat",
+   "title": "Burn rate (6 hours)",
+   "description": "",
+   "datasource": {
+    "type": "cloudwatch",
+    "uid": "cloudwatch"
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "datasource": {
+      "type": "cloudwatch",
+      "uid": "cloudwatch"
+     },
+     "queryMode": "Metrics",
+     "region": "ap-south-1",
+     "namespace": "AWS/ApplicationELB",
+     "metricName": "RequestCount",
+     "dimensions": {
+      "LoadBalancer": [
+       "app/example-api-alb/0123456789abcdef"
+      ]
+     },
+     "statistic": "Sum",
+     "period": "300",
+     "matchExact": true,
+     "metricQueryType": 0,
+     "metricEditorMode": 0,
+     "id": "",
+     "label": "",
+     "hide": true
+    },
+    {
+     "refId": "B",
+     "datasource": {
+      "type": "cloudwatch",
+      "uid": "cloudwatch"
+     },
+     "queryMode": "Metrics",
+     "region": "ap-south-1",
+     "namespace": "AWS/ApplicationELB",
+     "metricName": "HTTPCode_Target_5XX_Count",
+     "dimensions": {
+      "LoadBalancer": [
+       "app/example-api-alb/0123456789abcdef"
+      ]
+     },
+     "statistic": "Sum",
+     "period": "300",
+     "matchExact": true,
+     "metricQueryType": 0,
+     "metricEditorMode": 0,
+     "id": "",
+     "label": "",
+     "hide": true
+    },
+    {
+     "refId": "RA",
+     "datasource": {
+      "type": "__expr__",
+      "uid": "__expr__"
+     },
+     "type": "reduce",
+     "expression": "A",
+     "reducer": "sum",
+     "settings": {
+      "mode": "dropNN"
+     },
+     "hide": true
+    },
+    {
+     "refId": "RB",
+     "datasource": {
+      "type": "__expr__",
+      "uid": "__expr__"
+     },
+     "type": "reduce",
+     "expression": "B",
+     "reducer": "sum",
+     "settings": {
+      "mode": "dropNN"
+     },
+     "hide": true
+    },
+    {
+     "refId": "D",
+     "datasource": {
+      "type": "__expr__",
+      "uid": "__expr__"
+     },
+     "type": "math",
+     "expression": "($RB/$RA)/0.0009999999999999432"
+    }
+   ],
+   "gridPos": {
+    "x": 18,
+    "y": 3,
+    "w": 6,
+    "h": 5
+   },
+   "options": {
+    "colorMode": "value",
+    "graphMode": "none",
+    "reduceOptions": {
+     "calcs": [
+      "lastNotNull"
+     ]
+    }
+   },
+   "fieldConfig": {
+    "defaults": {
+     "unit": "short",
+     "thresholds": {
+      "mode": "absolute",
+      "steps": [
+       {
+        "color": "green",
+        "value": null
+       },
+       {
+        "color": "orange",
+        "value": 2
+       },
+       {
+        "color": "red",
+        "value": 6
+       }
+      ]
+     },
+     "color": {
+      "mode": "thresholds"
+     },
+     "decimals": 1
+    },
+    "overrides": []
+   },
+   "timeFrom": "6h",
+   "hideTimeOverride": true,
+   "id": 5
+  },
+  {
+   "type": "timeseries",
+   "title": "Daily availability (%)",
+   "description": "",
+   "datasource": {
+    "type": "cloudwatch",
+    "uid": "cloudwatch"
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "datasource": {
+      "type": "cloudwatch",
+      "uid": "cloudwatch"
+     },
+     "queryMode": "Metrics",
+     "region": "ap-south-1",
+     "namespace": "AWS/ApplicationELB",
+     "metricName": "RequestCount",
+     "dimensions": {
+      "LoadBalancer": [
+       "app/example-api-alb/0123456789abcdef"
+      ]
+     },
+     "statistic": "Sum",
+     "period": "86400",
+     "matchExact": true,
+     "metricQueryType": 0,
+     "metricEditorMode": 0,
+     "id": "m1",
+     "label": "",
+     "hide": true
+    },
+    {
+     "refId": "B",
+     "datasource": {
+      "type": "cloudwatch",
+      "uid": "cloudwatch"
+     },
+     "queryMode": "Metrics",
+     "region": "ap-south-1",
+     "namespace": "AWS/ApplicationELB",
+     "metricName": "HTTPCode_Target_5XX_Count",
+     "dimensions": {
+      "LoadBalancer": [
+       "app/example-api-alb/0123456789abcdef"
+      ]
+     },
+     "statistic": "Sum",
+     "period": "86400",
+     "matchExact": true,
+     "metricQueryType": 0,
+     "metricEditorMode": 0,
+     "id": "m2",
+     "label": "",
+     "hide": true
+    },
+    {
+     "refId": "C",
+     "datasource": {
+      "type": "cloudwatch",
+      "uid": "cloudwatch"
+     },
+     "queryMode": "Metrics",
+     "region": "ap-south-1",
+     "metricQueryType": 0,
+     "metricEditorMode": 1,
+     "expression": "100*(1-m2/m1)",
+     "id": "xc",
+     "statistic": "Average",
+     "period": "86400",
+     "label": "availability"
+    }
+   ],
+   "gridPos": {
+    "x": 0,
+    "y": 8,
+    "w": 12,
+    "h": 8
+   },
+   "options": {
+    "legend": {
+     "displayMode": "list"
+    }
+   },
+   "fieldConfig": {
+    "defaults": {
+     "unit": "percent",
+     "custom": {
+      "lineWidth": 2,
+      "fillOpacity": 15,
+      "spanNulls": true,
+      "thresholdsStyle": {
+       "mode": "dashed"
+      }
+     },
+     "color": {
+      "mode": "palette-classic"
+     },
+     "thresholds": {
+      "mode": "absolute",
+      "steps": [
+       {
+        "color": "transparent",
+        "value": null
+       },
+       {
+        "color": "red",
+        "value": 99.9
+       }
+      ]
+     }
+    },
+    "overrides": []
+   },
+   "id": 6
+  },
+  {
+   "type": "timeseries",
+   "title": "Latency p50 / p95 / p99 (target p95 < 1.0 s)",
+   "description": "",
+   "datasource": {
+    "type": "cloudwatch",
+    "uid": "cloudwatch"
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "datasource": {
+      "type": "cloudwatch",
+      "uid": "cloudwatch"
+     },
+     "queryMode": "Metrics",
+     "region": "ap-south-1",
+     "namespace": "AWS/ApplicationELB",
+     "metricName": "TargetResponseTime",
+     "dimensions": {
+      "LoadBalancer": [
+       "app/example-api-alb/0123456789abcdef"
+      ]
+     },
+     "statistic": "p50",
+     "period": "3600",
+     "matchExact": true,
+     "metricQueryType": 0,
+     "metricEditorMode": 0,
+     "id": "",
+     "label": "p50",
+     "hide": false
+    },
+    {
+     "refId": "B",
+     "datasource": {
+      "type": "cloudwatch",
+      "uid": "cloudwatch"
+     },
+     "queryMode": "Metrics",
+     "region": "ap-south-1",
+     "namespace": "AWS/ApplicationELB",
+     "metricName": "TargetResponseTime",
+     "dimensions": {
+      "LoadBalancer": [
+       "app/example-api-alb/0123456789abcdef"
+      ]
+     },
+     "statistic": "p95",
+     "period": "3600",
+     "matchExact": true,
+     "metricQueryType": 0,
+     "metricEditorMode": 0,
+     "id": "",
+     "label": "p95",
+     "hide": false
+    },
+    {
+     "refId": "C",
+     "datasource": {
+      "type": "cloudwatch",
+      "uid": "cloudwatch"
+     },
+     "queryMode": "Metrics",
+     "region": "ap-south-1",
+     "namespace": "AWS/ApplicationELB",
+     "metricName": "TargetResponseTime",
+     "dimensions": {
+      "LoadBalancer": [
+       "app/example-api-alb/0123456789abcdef"
+      ]
+     },
+     "statistic": "p99",
+     "period": "3600",
+     "matchExact": true,
+     "metricQueryType": 0,
+     "metricEditorMode": 0,
+     "id": "",
+     "label": "p99",
+     "hide": false
+    }
+   ],
+   "gridPos": {
+    "x": 12,
+    "y": 8,
+    "w": 12,
+    "h": 8
+   },
+   "options": {
+    "legend": {
+     "displayMode": "list"
+    }
+   },
+   "fieldConfig": {
+    "defaults": {
+     "unit": "s",
+     "custom": {
+      "lineWidth": 2,
+      "fillOpacity": 15,
+      "spanNulls": true,
+      "thresholdsStyle": {
+       "mode": "dashed"
+      }
+     },
+     "color": {
+      "mode": "palette-classic"
+     },
+     "thresholds": {
+      "mode": "absolute",
+      "steps": [
+       {
+        "color": "transparent",
+        "value": null
+       },
+       {
+        "color": "red",
+        "value": 1.0
+       }
+      ]
+     }
+    },
+    "overrides": []
+   },
+   "id": 7
+  }
+ ],
+ "links": [
+  {
+   "title": "Reliability (SLO)",
+   "type": "link",
+   "url": "/d/obs-slo"
+  },
+  {
+   "title": "Load balancer traffic",
+   "type": "link",
+   "url": "/d/obs-alb"
+  },
+  {
+   "title": "ECS saturation",
+   "type": "link",
+   "url": "/d/obs-ecs"
+  }
+ ]
+}

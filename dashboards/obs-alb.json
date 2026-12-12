@@ -1,0 +1,303 @@
+{
+ "uid": "obs-alb",
+ "title": "Observability - Load balancer traffic",
+ "tags": [
+  "observability-as-code"
+ ],
+ "schemaVersion": 39,
+ "version": 1,
+ "editable": false,
+ "refresh": "5m",
+ "timezone": "",
+ "time": {
+  "from": "now-6h",
+  "to": "now"
+ },
+ "panels": [
+  {
+   "type": "timeseries",
+   "title": "Requests",
+   "description": "",
+   "datasource": {
+    "type": "cloudwatch",
+    "uid": "cloudwatch"
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "datasource": {
+      "type": "cloudwatch",
+      "uid": "cloudwatch"
+     },
+     "queryMode": "Metrics",
+     "region": "ap-south-1",
+     "namespace": "AWS/ApplicationELB",
+     "metricName": "RequestCount",
+     "dimensions": {
+      "LoadBalancer": [
+       "app/example-api-alb/0123456789abcdef"
+      ]
+     },
+     "statistic": "Sum",
+     "period": "300",
+     "matchExact": true,
+     "metricQueryType": 0,
+     "metricEditorMode": 0,
+     "id": "",
+     "label": "requests",
+     "hide": false
+    }
+   ],
+   "gridPos": {
+    "x": 0,
+    "y": 0,
+    "w": 12,
+    "h": 8
+   },
+   "options": {
+    "legend": {
+     "displayMode": "list"
+    }
+   },
+   "fieldConfig": {
+    "defaults": {
+     "unit": "short",
+     "custom": {
+      "lineWidth": 2,
+      "fillOpacity": 15,
+      "spanNulls": true
+     },
+     "color": {
+      "mode": "palette-classic"
+     }
+    },
+    "overrides": []
+   },
+   "id": 1
+  },
+  {
+   "type": "timeseries",
+   "title": "Errors",
+   "description": "",
+   "datasource": {
+    "type": "cloudwatch",
+    "uid": "cloudwatch"
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "datasource": {
+      "type": "cloudwatch",
+      "uid": "cloudwatch"
+     },
+     "queryMode": "Metrics",
+     "region": "ap-south-1",
+     "namespace": "AWS/ApplicationELB",
+     "metricName": "HTTPCode_Target_4XX_Count",
+     "dimensions": {
+      "LoadBalancer": [
+       "app/example-api-alb/0123456789abcdef"
+      ]
+     },
+     "statistic": "Sum",
+     "period": "300",
+     "matchExact": true,
+     "metricQueryType": 0,
+     "metricEditorMode": 0,
+     "id": "",
+     "label": "4xx",
+     "hide": false
+    },
+    {
+     "refId": "B",
+     "datasource": {
+      "type": "cloudwatch",
+      "uid": "cloudwatch"
+     },
+     "queryMode": "Metrics",
+     "region": "ap-south-1",
+     "namespace": "AWS/ApplicationELB",
+     "metricName": "HTTPCode_Target_5XX_Count",
+     "dimensions": {
+      "LoadBalancer": [
+       "app/example-api-alb/0123456789abcdef"
+      ]
+     },
+     "statistic": "Sum",
+     "period": "300",
+     "matchExact": true,
+     "metricQueryType": 0,
+     "metricEditorMode": 0,
+     "id": "",
+     "label": "5xx",
+     "hide": false
+    }
+   ],
+   "gridPos": {
+    "x": 12,
+    "y": 0,
+    "w": 12,
+    "h": 8
+   },
+   "options": {
+    "legend": {
+     "displayMode": "list"
+    }
+   },
+   "fieldConfig": {
+    "defaults": {
+     "unit": "short",
+     "custom": {
+      "lineWidth": 2,
+      "fillOpacity": 15,
+      "spanNulls": true
+     },
+     "color": {
+      "mode": "palette-classic"
+     }
+    },
+    "overrides": []
+   },
+   "id": 2
+  },
+  {
+   "type": "timeseries",
+   "title": "Latency",
+   "description": "",
+   "datasource": {
+    "type": "cloudwatch",
+    "uid": "cloudwatch"
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "datasource": {
+      "type": "cloudwatch",
+      "uid": "cloudwatch"
+     },
+     "queryMode": "Metrics",
+     "region": "ap-south-1",
+     "namespace": "AWS/ApplicationELB",
+     "metricName": "TargetResponseTime",
+     "dimensions": {
+      "LoadBalancer": [
+       "app/example-api-alb/0123456789abcdef"
+      ]
+     },
+     "statistic": "p95",
+     "period": "300",
+     "matchExact": true,
+     "metricQueryType": 0,
+     "metricEditorMode": 0,
+     "id": "",
+     "label": "p95",
+     "hide": false
+    }
+   ],
+   "gridPos": {
+    "x": 0,
+    "y": 8,
+    "w": 12,
+    "h": 8
+   },
+   "options": {
+    "legend": {
+     "displayMode": "list"
+    }
+   },
+   "fieldConfig": {
+    "defaults": {
+     "unit": "s",
+     "custom": {
+      "lineWidth": 2,
+      "fillOpacity": 15,
+      "spanNulls": true
+     },
+     "color": {
+      "mode": "palette-classic"
+     }
+    },
+    "overrides": []
+   },
+   "id": 3
+  },
+  {
+   "type": "timeseries",
+   "title": "Active connections",
+   "description": "",
+   "datasource": {
+    "type": "cloudwatch",
+    "uid": "cloudwatch"
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "datasource": {
+      "type": "cloudwatch",
+      "uid": "cloudwatch"
+     },
+     "queryMode": "Metrics",
+     "region": "ap-south-1",
+     "namespace": "AWS/ApplicationELB",
+     "metricName": "ActiveConnectionCount",
+     "dimensions": {
+      "LoadBalancer": [
+       "app/example-api-alb/0123456789abcdef"
+      ]
+     },
+     "statistic": "Sum",
+     "period": "300",
+     "matchExact": true,
+     "metricQueryType": 0,
+     "metricEditorMode": 0,
+     "id": "",
+     "label": "connections",
+     "hide": false
+    }
+   ],
+   "gridPos": {
+    "x": 12,
+    "y": 8,
+    "w": 12,
+    "h": 8
+   },
+   "options": {
+    "legend": {
+     "displayMode": "list"
+    }
+   },
+   "fieldConfig": {
+    "defaults": {
+     "unit": "short",
+     "custom": {
+      "lineWidth": 2,
+      "fillOpacity": 15,
+      "spanNulls": true
+     },
+     "color": {
+      "mode": "palette-classic"
+     }
+    },
+    "overrides": []
+   },
+   "id": 4
+  }
+ ],
+ "links": [
+  {
+   "title": "Reliability (SLO)",
+   "type": "link",
+   "url": "/d/obs-slo"
+  },
+  {
+   "title": "Load balancer traffic",
+   "type": "link",
+   "url": "/d/obs-alb"
+  },
+  {
+   "title": "ECS saturation",
+   "type": "link",
+   "url": "/d/obs-ecs"
+  }
+ ]
+}

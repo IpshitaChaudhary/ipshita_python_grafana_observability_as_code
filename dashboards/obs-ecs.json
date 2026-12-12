@@ -1,0 +1,291 @@
+{
+ "uid": "obs-ecs",
+ "title": "Observability - ECS saturation",
+ "tags": [
+  "observability-as-code"
+ ],
+ "schemaVersion": 39,
+ "version": 1,
+ "editable": false,
+ "refresh": "5m",
+ "timezone": "",
+ "time": {
+  "from": "now-6h",
+  "to": "now"
+ },
+ "panels": [
+  {
+   "type": "timeseries",
+   "title": "example-backend-svc CPU %",
+   "description": "",
+   "datasource": {
+    "type": "cloudwatch",
+    "uid": "cloudwatch"
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "datasource": {
+      "type": "cloudwatch",
+      "uid": "cloudwatch"
+     },
+     "queryMode": "Metrics",
+     "region": "ap-south-1",
+     "namespace": "AWS/ECS",
+     "metricName": "CPUUtilization",
+     "dimensions": {
+      "ClusterName": [
+       "example-cluster"
+      ],
+      "ServiceName": [
+       "example-backend-svc"
+      ]
+     },
+     "statistic": "Average",
+     "period": "300",
+     "matchExact": true,
+     "metricQueryType": 0,
+     "metricEditorMode": 0,
+     "id": "",
+     "label": "cpu",
+     "hide": false
+    }
+   ],
+   "gridPos": {
+    "x": 0,
+    "y": 0,
+    "w": 12,
+    "h": 8
+   },
+   "options": {
+    "legend": {
+     "displayMode": "list"
+    }
+   },
+   "fieldConfig": {
+    "defaults": {
+     "unit": "percent",
+     "custom": {
+      "lineWidth": 2,
+      "fillOpacity": 15,
+      "spanNulls": true
+     },
+     "color": {
+      "mode": "palette-classic"
+     }
+    },
+    "overrides": []
+   },
+   "id": 1
+  },
+  {
+   "type": "timeseries",
+   "title": "example-backend-svc memory %",
+   "description": "",
+   "datasource": {
+    "type": "cloudwatch",
+    "uid": "cloudwatch"
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "datasource": {
+      "type": "cloudwatch",
+      "uid": "cloudwatch"
+     },
+     "queryMode": "Metrics",
+     "region": "ap-south-1",
+     "namespace": "AWS/ECS",
+     "metricName": "MemoryUtilization",
+     "dimensions": {
+      "ClusterName": [
+       "example-cluster"
+      ],
+      "ServiceName": [
+       "example-backend-svc"
+      ]
+     },
+     "statistic": "Average",
+     "period": "300",
+     "matchExact": true,
+     "metricQueryType": 0,
+     "metricEditorMode": 0,
+     "id": "",
+     "label": "memory",
+     "hide": false
+    }
+   ],
+   "gridPos": {
+    "x": 12,
+    "y": 0,
+    "w": 12,
+    "h": 8
+   },
+   "options": {
+    "legend": {
+     "displayMode": "list"
+    }
+   },
+   "fieldConfig": {
+    "defaults": {
+     "unit": "percent",
+     "custom": {
+      "lineWidth": 2,
+      "fillOpacity": 15,
+      "spanNulls": true
+     },
+     "color": {
+      "mode": "palette-classic"
+     }
+    },
+    "overrides": []
+   },
+   "id": 2
+  },
+  {
+   "type": "timeseries",
+   "title": "example-frontend-svc CPU %",
+   "description": "",
+   "datasource": {
+    "type": "cloudwatch",
+    "uid": "cloudwatch"
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "datasource": {
+      "type": "cloudwatch",
+      "uid": "cloudwatch"
+     },
+     "queryMode": "Metrics",
+     "region": "ap-south-1",
+     "namespace": "AWS/ECS",
+     "metricName": "CPUUtilization",
+     "dimensions": {
+      "ClusterName": [
+       "example-cluster"
+      ],
+      "ServiceName": [
+       "example-frontend-svc"
+      ]
+     },
+     "statistic": "Average",
+     "period": "300",
+     "matchExact": true,
+     "metricQueryType": 0,
+     "metricEditorMode": 0,
+     "id": "",
+     "label": "cpu",
+     "hide": false
+    }
+   ],
+   "gridPos": {
+    "x": 0,
+    "y": 8,
+    "w": 12,
+    "h": 8
+   },
+   "options": {
+    "legend": {
+     "displayMode": "list"
+    }
+   },
+   "fieldConfig": {
+    "defaults": {
+     "unit": "percent",
+     "custom": {
+      "lineWidth": 2,
+      "fillOpacity": 15,
+      "spanNulls": true
+     },
+     "color": {
+      "mode": "palette-classic"
+     }
+    },
+    "overrides": []
+   },
+   "id": 3
+  },
+  {
+   "type": "timeseries",
+   "title": "example-frontend-svc memory %",
+   "description": "",
+   "datasource": {
+    "type": "cloudwatch",
+    "uid": "cloudwatch"
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "datasource": {
+      "type": "cloudwatch",
+      "uid": "cloudwatch"
+     },
+     "queryMode": "Metrics",
+     "region": "ap-south-1",
+     "namespace": "AWS/ECS",
+     "metricName": "MemoryUtilization",
+     "dimensions": {
+      "ClusterName": [
+       "example-cluster"
+      ],
+      "ServiceName": [
+       "example-frontend-svc"
+      ]
+     },
+     "statistic": "Average",
+     "period": "300",
+     "matchExact": true,
+     "metricQueryType": 0,
+     "metricEditorMode": 0,
+     "id": "",
+     "label": "memory",
+     "hide": false
+    }
+   ],
+   "gridPos": {
+    "x": 12,
+    "y": 8,
+    "w": 12,
+    "h": 8
+   },
+   "options": {
+    "legend": {
+     "displayMode": "list"
+    }
+   },
+   "fieldConfig": {
+    "defaults": {
+     "unit": "percent",
+     "custom": {
+      "lineWidth": 2,
+      "fillOpacity": 15,
+      "spanNulls": true
+     },
+     "color": {
+      "mode": "palette-classic"
+     }
+    },
+    "overrides": []
+   },
+   "id": 4
+  }
+ ],
+ "links": [
+  {
+   "title": "Reliability (SLO)",
+   "type": "link",
+   "url": "/d/obs-slo"
+  },
+  {
+   "title": "Load balancer traffic",
+   "type": "link",
+   "url": "/d/obs-alb"
+  },
+  {
+   "title": "ECS saturation",
+   "type": "link",
+   "url": "/d/obs-ecs"
+  }
+ ]
+}
