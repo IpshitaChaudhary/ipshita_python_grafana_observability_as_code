@@ -1,0 +1,14 @@
+# Copy to config.toml and put your own resource names here. Nothing here is a real resource.
+[aws]
+region = "ap-south-1"
+
+[alb]
+load_balancer = "app/example-api-alb/0123456789abcdef"
+
+[ecs]
+cluster = "example-cluster"
+services = ["example-backend-svc", "example-frontend-svc"]
+
+[slo]
+availability_target = 99.9      # percent of requests that must not be 5xx
+latency_p95_seconds = 1.0
