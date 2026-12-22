@@ -16,3 +16,6 @@ latency_p95_seconds = 1.0
 [sqs]
 queues = ["example-orders-queue"]
 dead_letter_queues = ["example-orders-dlq"]
+
+[cache]
+cluster_ids = ["example-cache-001"]

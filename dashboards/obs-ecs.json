@@ -291,6 +291,11 @@
    "title": "SQS queues",
    "type": "link",
    "url": "/d/obs-sqs"
+  },
+  {
+   "title": "Cache",
+   "type": "link",
+   "url": "/d/obs-cache"
   }
  ]
 }

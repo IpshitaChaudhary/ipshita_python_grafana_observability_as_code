@@ -10,6 +10,7 @@ Generate Grafana dashboards from a ~15-line TOML file instead of building them b
 | **Load balancer traffic** | Requests, 4xx/5xx, p95 latency, active connections |
 | **ECS saturation** | CPU % and memory % per service |
 | **SQS queues** | Messages in each dead-letter queue (red at 1), backlog, age of the oldest message, and sent vs received per queue, so a retry storm (received far above sent) is visible at a glance |
+| **Cache** | ElastiCache / Valkey / Redis per node: memory used (orange at 70%, red at 80%), engine CPU, connections, evictions and hit rate |
 
 All panels read CloudWatch only: no agents to install. The SLO numbers use Grafana server-side expressions, so the maths is visible in each panel.
 

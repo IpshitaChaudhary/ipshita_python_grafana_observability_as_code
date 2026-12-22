@@ -96,3 +96,42 @@ def test_sqs_dashboard_scales_with_the_config():
     d = build(cfg, "sqs")
     assert len([p for p in d["panels"] if p["type"] == "stat"]) == 5
     assert len([p for p in d["panels"] if p["type"] == "timeseries"]) == 8
+
+
+@pytest.mark.parametrize("key", DASHBOARDS)
+def test_no_two_panels_overlap_on_any_dashboard(key):
+    cells = set()
+    for p in build(CFG, key)["panels"]:
+        g = p["gridPos"]
+        mine = {(x, y) for x in range(g["x"], g["x"] + g["w"]) for y in range(g["y"], g["y"] + g["h"])}
+        assert not cells & mine, p["title"]
+        cells |= mine
+
+
+def test_cache_memory_goes_orange_at_70_and_red_at_80_and_the_chart_marks_80():
+    d = build(CFG, "cache")
+    stat = next(p for p in d["panels"] if p["title"].endswith("memory used") and p["type"] == "stat")
+    steps = stat["fieldConfig"]["defaults"]["thresholds"]["steps"]
+    assert [(s["color"], s["value"]) for s in steps] == [("green", None), ("orange", 70), ("red", 80)]
+    chart = next(p for p in d["panels"] if p["title"].endswith("memory used (%)"))
+    assert chart["fieldConfig"]["defaults"]["thresholds"]["steps"][-1]["value"] == 80
+
+
+def test_cache_hit_rate_expression_matches_hand_calculation_and_refers_to_defined_ids():
+    d = build(CFG, "cache")
+    panel = next(p for p in d["panels"] if p["title"].endswith("hit rate (%)"))
+    expr = next(t for t in panel["targets"] if t.get("expression"))["expression"]
+    ids = {t["id"] for t in panel["targets"]}
+    assert {"m1", "m2"} <= ids
+    assert eval(expr, {}, {"m1": 900, "m2": 100}) == pytest.approx(90.0)  # 900 hits, 100 misses
+
+
+def test_cache_dashboard_queries_each_node_by_cache_cluster_id():
+    d = build({**CFG, "cache": {"cluster_ids": ["a-001", "a-002"]}}, "cache")
+    nodes = {p["title"].split(":")[0] for p in d["panels"] if ":" in p["title"]}
+    assert nodes == {"a-001", "a-002"}
+    for p in d["panels"]:
+        for t in p.get("targets", []):
+            if t.get("namespace"):
+                assert t["namespace"] == "AWS/ElastiCache"
+                assert list(t["dimensions"]) == ["CacheClusterId"]
