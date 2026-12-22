@@ -1,4 +1,4 @@
-"""The dashboards: SLO / error budget, load balancer traffic, ECS saturation, SQS queues."""
+"""The dashboards: SLO / error budget, load balancer traffic, ECS saturation, SQS queues, cache."""
 from . import panels as p
 
 
@@ -96,9 +96,48 @@ def sqs(cfg):
     return out
 
 
+def cache(cfg):
+    """Cache health per node. Memory goes first: past ~80% keys are evicted or writes refused."""
+    region = cfg["aws"]["region"]
+    out = [p.text("# Cache (ElastiCache / Valkey / Redis)\nMemory past **80%** means keys are evicted or writes refused, "
+                  "depending on the eviction policy. A falling hit rate sends more traffic to the database.", 0, 0)]
+    memory = p.thresholds(("green", None), ("orange", 70), ("red", 80))
+    cpu = p.thresholds(("green", None), ("orange", 60), ("red", 80))
+    for i, node in enumerate(cfg["cache"]["cluster_ids"]):
+        y = 3 + i * 21
+        dims = {"CacheClusterId": [node]}
+        q = lambda r, metric, stat, label="", ident="", dims=dims: p.cw(
+            r, "AWS/ElastiCache", metric, dims, stat, region, label=label or metric, ident=ident)
+        hits = [p.hidden(q("A", "CacheHits", "Sum", ident="m1")), p.hidden(q("B", "CacheMisses", "Sum", ident="m2")),
+                p.metric_math("C", "100*m1/(m1+m2)", "hit rate", region)]
+        out += [
+            p.stat(f"{node}: memory used", [q("A", "DatabaseMemoryUsagePercentage", "Maximum", "memory")], 0, y,
+                   h=5, unit="percent", decimals=0, steps=memory, desc="Share of the memory limit holding data."),
+            p.stat(f"{node}: engine CPU", [q("A", "EngineCPUUtilization", "Maximum", "cpu")], 6, y,
+                   h=5, unit="percent", decimals=0, steps=cpu,
+                   desc="Load on the single thread that runs commands, not on the whole host."),
+            p.stat(f"{node}: connections", [q("A", "CurrConnections", "Maximum", "connections")], 12, y,
+                   h=5, decimals=0, desc="Clients connected now. A step up after a deploy can mean connections leak."),
+            p.stat(f"{node}: evictions (1 hour)", [q("A", "Evictions", "Sum", "evictions")], 18, y,
+                   h=5, decimals=0, steps=p.thresholds(("green", None), ("orange", 1)), time_from="1h",
+                   desc="Keys removed to make room. Anything above 0 means the cache is too small for its data."),
+            p.timeseries(f"{node}: memory used (%)", [q("A", "DatabaseMemoryUsagePercentage", "Maximum", "memory")],
+                         0, y + 5, unit="percent", line_at=80),
+            p.timeseries(f"{node}: hit rate (%)", hits, 12, y + 5, unit="percent",
+                         desc="Hits as a share of all lookups. Misses go to the database."),
+            p.timeseries(f"{node}: engine CPU (%)", [q("A", "EngineCPUUtilization", "Maximum", "cpu")],
+                         0, y + 13, unit="percent"),
+            p.timeseries(f"{node}: evictions and connections",
+                         [q("A", "Evictions", "Sum", "evictions"), q("B", "CurrConnections", "Maximum", "connections")],
+                         12, y + 13),
+        ]
+    return out
+
+
 DASHBOARDS = {"slo": ("Reliability (SLO)", slo, "now-30d"), "alb": ("Load balancer traffic", alb, "now-6h"),
               "ecs": ("ECS saturation", ecs, "now-6h"),
-              "sqs": ("SQS queues", sqs, "now-6h")}
+              "sqs": ("SQS queues", sqs, "now-6h"),
+              "cache": ("Cache", cache, "now-6h")}
 
 
 def build(cfg, key):
