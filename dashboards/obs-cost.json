@@ -1,0 +1,583 @@
+{
+ "uid": "obs-cost",
+ "title": "Observability - Cost",
+ "tags": [
+  "observability-as-code"
+ ],
+ "schemaVersion": 39,
+ "version": 1,
+ "editable": false,
+ "refresh": "5m",
+ "timezone": "",
+ "time": {
+  "from": "now-30d",
+  "to": "now"
+ },
+ "panels": [
+  {
+   "type": "text",
+   "title": "",
+   "gridPos": {
+    "x": 0,
+    "y": 0,
+    "w": 24,
+    "h": 3
+   },
+   "options": {
+    "mode": "markdown",
+    "content": "# Cost\nEstimated charges so far this month, from the AWS billing metric (updated every ~6 hours; published in us-east-1 only, once billing alerts are on). The per-day lines are the change between days: a spike here is a bill surprise. The first day of a month shows a dip because the total resets."
+   },
+   "id": 1
+  },
+  {
+   "type": "stat",
+   "title": "Month to date (USD)",
+   "description": "Orange at 80% and red at 1000 USD, the monthly budget in the config.",
+   "datasource": {
+    "type": "cloudwatch",
+    "uid": "cloudwatch"
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "datasource": {
+      "type": "cloudwatch",
+      "uid": "cloudwatch"
+     },
+     "queryMode": "Metrics",
+     "region": "us-east-1",
+     "namespace": "AWS/Billing",
+     "metricName": "EstimatedCharges",
+     "dimensions": {
+      "Currency": [
+       "USD"
+      ]
+     },
+     "statistic": "Maximum",
+     "period": "21600",
+     "matchExact": true,
+     "metricQueryType": 0,
+     "metricEditorMode": 0,
+     "id": "",
+     "label": "month to date",
+     "hide": false
+    }
+   ],
+   "gridPos": {
+    "x": 0,
+    "y": 3,
+    "w": 8,
+    "h": 5
+   },
+   "options": {
+    "colorMode": "value",
+    "graphMode": "none",
+    "reduceOptions": {
+     "calcs": [
+      "lastNotNull"
+     ]
+    }
+   },
+   "fieldConfig": {
+    "defaults": {
+     "unit": "currencyUSD",
+     "thresholds": {
+      "mode": "absolute",
+      "steps": [
+       {
+        "color": "green",
+        "value": null
+       },
+       {
+        "color": "orange",
+        "value": 800
+       },
+       {
+        "color": "red",
+        "value": 1000
+       }
+      ]
+     },
+     "color": {
+      "mode": "thresholds"
+     },
+     "decimals": 0
+    },
+    "overrides": []
+   },
+   "timeFrom": "2d",
+   "hideTimeOverride": true,
+   "id": 2
+  },
+  {
+   "type": "timeseries",
+   "title": "Month to date (USD)",
+   "description": "",
+   "datasource": {
+    "type": "cloudwatch",
+    "uid": "cloudwatch"
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "datasource": {
+      "type": "cloudwatch",
+      "uid": "cloudwatch"
+     },
+     "queryMode": "Metrics",
+     "region": "us-east-1",
+     "namespace": "AWS/Billing",
+     "metricName": "EstimatedCharges",
+     "dimensions": {
+      "Currency": [
+       "USD"
+      ]
+     },
+     "statistic": "Maximum",
+     "period": "21600",
+     "matchExact": true,
+     "metricQueryType": 0,
+     "metricEditorMode": 0,
+     "id": "",
+     "label": "month to date",
+     "hide": false
+    }
+   ],
+   "gridPos": {
+    "x": 8,
+    "y": 3,
+    "w": 16,
+    "h": 8
+   },
+   "options": {
+    "legend": {
+     "displayMode": "list"
+    }
+   },
+   "fieldConfig": {
+    "defaults": {
+     "unit": "currencyUSD",
+     "custom": {
+      "lineWidth": 2,
+      "fillOpacity": 15,
+      "spanNulls": true,
+      "thresholdsStyle": {
+       "mode": "dashed"
+      }
+     },
+     "color": {
+      "mode": "palette-classic"
+     },
+     "thresholds": {
+      "mode": "absolute",
+      "steps": [
+       {
+        "color": "transparent",
+        "value": null
+       },
+       {
+        "color": "red",
+        "value": 1000
+       }
+      ]
+     }
+    },
+    "overrides": []
+   },
+   "id": 3
+  },
+  {
+   "type": "timeseries",
+   "title": "Added per day (USD)",
+   "description": "Day-over-day change of the month-to-date total.",
+   "datasource": {
+    "type": "cloudwatch",
+    "uid": "cloudwatch"
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "datasource": {
+      "type": "cloudwatch",
+      "uid": "cloudwatch"
+     },
+     "queryMode": "Metrics",
+     "region": "us-east-1",
+     "namespace": "AWS/Billing",
+     "metricName": "EstimatedCharges",
+     "dimensions": {
+      "Currency": [
+       "USD"
+      ]
+     },
+     "statistic": "Maximum",
+     "period": "86400",
+     "matchExact": true,
+     "metricQueryType": 0,
+     "metricEditorMode": 0,
+     "id": "m1",
+     "label": "",
+     "hide": true
+    },
+    {
+     "refId": "B",
+     "datasource": {
+      "type": "cloudwatch",
+      "uid": "cloudwatch"
+     },
+     "queryMode": "Metrics",
+     "region": "us-east-1",
+     "metricQueryType": 0,
+     "metricEditorMode": 1,
+     "expression": "DIFF(m1)",
+     "id": "xb",
+     "statistic": "Average",
+     "period": "86400",
+     "label": "added per day"
+    }
+   ],
+   "gridPos": {
+    "x": 0,
+    "y": 11,
+    "w": 12,
+    "h": 8
+   },
+   "options": {
+    "legend": {
+     "displayMode": "list"
+    }
+   },
+   "fieldConfig": {
+    "defaults": {
+     "unit": "currencyUSD",
+     "custom": {
+      "lineWidth": 2,
+      "fillOpacity": 15,
+      "spanNulls": true
+     },
+     "color": {
+      "mode": "palette-classic"
+     }
+    },
+    "overrides": []
+   },
+   "id": 4
+  },
+  {
+   "type": "timeseries",
+   "title": "Added per day by service (USD)",
+   "description": "One line per service in the config. A new line that appears is a new cost.",
+   "datasource": {
+    "type": "cloudwatch",
+    "uid": "cloudwatch"
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "datasource": {
+      "type": "cloudwatch",
+      "uid": "cloudwatch"
+     },
+     "queryMode": "Metrics",
+     "region": "us-east-1",
+     "namespace": "AWS/Billing",
+     "metricName": "EstimatedCharges",
+     "dimensions": {
+      "Currency": [
+       "USD"
+      ],
+      "ServiceName": [
+       "AmazonEC2"
+      ]
+     },
+     "statistic": "Maximum",
+     "period": "86400",
+     "matchExact": true,
+     "metricQueryType": 0,
+     "metricEditorMode": 0,
+     "id": "s0",
+     "label": "",
+     "hide": true
+    },
+    {
+     "refId": "B",
+     "datasource": {
+      "type": "cloudwatch",
+      "uid": "cloudwatch"
+     },
+     "queryMode": "Metrics",
+     "region": "us-east-1",
+     "metricQueryType": 0,
+     "metricEditorMode": 1,
+     "expression": "DIFF(s0)",
+     "id": "xb",
+     "statistic": "Average",
+     "period": "86400",
+     "label": "AmazonEC2"
+    },
+    {
+     "refId": "C",
+     "datasource": {
+      "type": "cloudwatch",
+      "uid": "cloudwatch"
+     },
+     "queryMode": "Metrics",
+     "region": "us-east-1",
+     "namespace": "AWS/Billing",
+     "metricName": "EstimatedCharges",
+     "dimensions": {
+      "Currency": [
+       "USD"
+      ],
+      "ServiceName": [
+       "AmazonElastiCache"
+      ]
+     },
+     "statistic": "Maximum",
+     "period": "86400",
+     "matchExact": true,
+     "metricQueryType": 0,
+     "metricEditorMode": 0,
+     "id": "s1",
+     "label": "",
+     "hide": true
+    },
+    {
+     "refId": "D",
+     "datasource": {
+      "type": "cloudwatch",
+      "uid": "cloudwatch"
+     },
+     "queryMode": "Metrics",
+     "region": "us-east-1",
+     "metricQueryType": 0,
+     "metricEditorMode": 1,
+     "expression": "DIFF(s1)",
+     "id": "xd",
+     "statistic": "Average",
+     "period": "86400",
+     "label": "AmazonElastiCache"
+    },
+    {
+     "refId": "E",
+     "datasource": {
+      "type": "cloudwatch",
+      "uid": "cloudwatch"
+     },
+     "queryMode": "Metrics",
+     "region": "us-east-1",
+     "namespace": "AWS/Billing",
+     "metricName": "EstimatedCharges",
+     "dimensions": {
+      "Currency": [
+       "USD"
+      ],
+      "ServiceName": [
+       "AWSLambda"
+      ]
+     },
+     "statistic": "Maximum",
+     "period": "86400",
+     "matchExact": true,
+     "metricQueryType": 0,
+     "metricEditorMode": 0,
+     "id": "s2",
+     "label": "",
+     "hide": true
+    },
+    {
+     "refId": "F",
+     "datasource": {
+      "type": "cloudwatch",
+      "uid": "cloudwatch"
+     },
+     "queryMode": "Metrics",
+     "region": "us-east-1",
+     "metricQueryType": 0,
+     "metricEditorMode": 1,
+     "expression": "DIFF(s2)",
+     "id": "xf",
+     "statistic": "Average",
+     "period": "86400",
+     "label": "AWSLambda"
+    }
+   ],
+   "gridPos": {
+    "x": 12,
+    "y": 11,
+    "w": 12,
+    "h": 8
+   },
+   "options": {
+    "legend": {
+     "displayMode": "list"
+    }
+   },
+   "fieldConfig": {
+    "defaults": {
+     "unit": "currencyUSD",
+     "custom": {
+      "lineWidth": 2,
+      "fillOpacity": 15,
+      "spanNulls": true
+     },
+     "color": {
+      "mode": "palette-classic"
+     }
+    },
+    "overrides": []
+   },
+   "id": 5
+  },
+  {
+   "type": "timeseries",
+   "title": "Month to date by service (USD)",
+   "description": "",
+   "datasource": {
+    "type": "cloudwatch",
+    "uid": "cloudwatch"
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "datasource": {
+      "type": "cloudwatch",
+      "uid": "cloudwatch"
+     },
+     "queryMode": "Metrics",
+     "region": "us-east-1",
+     "namespace": "AWS/Billing",
+     "metricName": "EstimatedCharges",
+     "dimensions": {
+      "Currency": [
+       "USD"
+      ],
+      "ServiceName": [
+       "AmazonEC2"
+      ]
+     },
+     "statistic": "Maximum",
+     "period": "21600",
+     "matchExact": true,
+     "metricQueryType": 0,
+     "metricEditorMode": 0,
+     "id": "",
+     "label": "AmazonEC2",
+     "hide": false
+    },
+    {
+     "refId": "B",
+     "datasource": {
+      "type": "cloudwatch",
+      "uid": "cloudwatch"
+     },
+     "queryMode": "Metrics",
+     "region": "us-east-1",
+     "namespace": "AWS/Billing",
+     "metricName": "EstimatedCharges",
+     "dimensions": {
+      "Currency": [
+       "USD"
+      ],
+      "ServiceName": [
+       "AmazonElastiCache"
+      ]
+     },
+     "statistic": "Maximum",
+     "period": "21600",
+     "matchExact": true,
+     "metricQueryType": 0,
+     "metricEditorMode": 0,
+     "id": "",
+     "label": "AmazonElastiCache",
+     "hide": false
+    },
+    {
+     "refId": "C",
+     "datasource": {
+      "type": "cloudwatch",
+      "uid": "cloudwatch"
+     },
+     "queryMode": "Metrics",
+     "region": "us-east-1",
+     "namespace": "AWS/Billing",
+     "metricName": "EstimatedCharges",
+     "dimensions": {
+      "Currency": [
+       "USD"
+      ],
+      "ServiceName": [
+       "AWSLambda"
+      ]
+     },
+     "statistic": "Maximum",
+     "period": "21600",
+     "matchExact": true,
+     "metricQueryType": 0,
+     "metricEditorMode": 0,
+     "id": "",
+     "label": "AWSLambda",
+     "hide": false
+    }
+   ],
+   "gridPos": {
+    "x": 0,
+    "y": 19,
+    "w": 24,
+    "h": 8
+   },
+   "options": {
+    "legend": {
+     "displayMode": "list"
+    }
+   },
+   "fieldConfig": {
+    "defaults": {
+     "unit": "currencyUSD",
+     "custom": {
+      "lineWidth": 2,
+      "fillOpacity": 15,
+      "spanNulls": true
+     },
+     "color": {
+      "mode": "palette-classic"
+     }
+    },
+    "overrides": []
+   },
+   "id": 6
+  }
+ ],
+ "links": [
+  {
+   "title": "Reliability (SLO)",
+   "type": "link",
+   "url": "/d/obs-slo"
+  },
+  {
+   "title": "Load balancer traffic",
+   "type": "link",
+   "url": "/d/obs-alb"
+  },
+  {
+   "title": "ECS saturation",
+   "type": "link",
+   "url": "/d/obs-ecs"
+  },
+  {
+   "title": "SQS queues",
+   "type": "link",
+   "url": "/d/obs-sqs"
+  },
+  {
+   "title": "Cache",
+   "type": "link",
+   "url": "/d/obs-cache"
+  },
+  {
+   "title": "Cost",
+   "type": "link",
+   "url": "/d/obs-cost"
+  }
+ ]
+}

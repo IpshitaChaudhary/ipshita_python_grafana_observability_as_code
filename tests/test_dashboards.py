@@ -135,3 +135,31 @@ def test_cache_dashboard_queries_each_node_by_cache_cluster_id():
             if t.get("namespace"):
                 assert t["namespace"] == "AWS/ElastiCache"
                 assert list(t["dimensions"]) == ["CacheClusterId"]
+
+
+def test_cost_dashboard_always_reads_the_billing_region_and_namespace():
+    d = build({**CFG, "aws": {"region": "ap-south-1"}}, "cost")
+    queried = [t for p in d["panels"] for t in p.get("targets", []) if t.get("namespace")]
+    assert queried and {t["namespace"] for t in queried} == {"AWS/Billing"}
+    assert {t["region"] for t in queried} == {"us-east-1"}
+    assert all(t["dimensions"]["Currency"] == ["USD"] for t in queried)
+
+
+def test_cost_budget_colours_the_month_to_date_stat():
+    d = build({**CFG, "cost": {"monthly_budget_usd": 500, "services": ["AmazonEC2"]}}, "cost")
+    stat = next(p for p in d["panels"] if p["type"] == "stat")
+    steps = stat["fieldConfig"]["defaults"]["thresholds"]["steps"]
+    assert [(s["color"], s["value"]) for s in steps] == [("green", None), ("orange", 400), ("red", 500)]
+
+
+def test_cost_per_service_lines_follow_the_config_and_daily_math_refers_to_defined_ids():
+    cfg = {**CFG, "cost": {"monthly_budget_usd": 100, "services": ["AmazonEC2", "AWSLambda", "AmazonS3"]}}
+    d = build(cfg, "cost")
+    by_service = next(p for p in d["panels"] if p["title"] == "Month to date by service (USD)")
+    assert [t["dimensions"]["ServiceName"] for t in by_service["targets"]] == [["AmazonEC2"], ["AWSLambda"], ["AmazonS3"]]
+    daily = next(p for p in d["panels"] if p["title"] == "Added per day by service (USD)")
+    ids = {t["id"] for t in daily["targets"]}
+    for t in daily["targets"]:
+        if t.get("expression"):
+            assert t["expression"].removeprefix("DIFF(").removesuffix(")") in ids
+    assert len(daily["targets"]) == 6  # a hidden total and a DIFF per service

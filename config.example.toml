@@ -19,3 +19,7 @@ dead_letter_queues = ["example-orders-dlq"]
 
 [cache]
 cluster_ids = ["example-cache-001"]
+
+[cost]
+monthly_budget_usd = 1000     # the dashboard turns orange at 80% of this and red at 100%
+services = ["AmazonEC2", "AmazonElastiCache", "AWSLambda"]   # AWS billing service names
