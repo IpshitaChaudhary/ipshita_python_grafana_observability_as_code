@@ -12,3 +12,7 @@ services = ["example-backend-svc", "example-frontend-svc"]
 [slo]
 availability_target = 99.9      # percent of requests that must not be 5xx
 latency_p95_seconds = 1.0
+
+[sqs]
+queues = ["example-orders-queue"]
+dead_letter_queues = ["example-orders-dlq"]
