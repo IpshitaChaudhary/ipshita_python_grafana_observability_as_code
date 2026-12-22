@@ -397,6 +397,11 @@
    "title": "Cache",
    "type": "link",
    "url": "/d/obs-cache"
+  },
+  {
+   "title": "Cost",
+   "type": "link",
+   "url": "/d/obs-cost"
   }
  ]
 }

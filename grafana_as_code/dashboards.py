@@ -1,4 +1,4 @@
-"""The dashboards: SLO / error budget, load balancer traffic, ECS saturation, SQS queues, cache."""
+"""The dashboards: SLO / error budget, load balancer traffic, ECS saturation, SQS queues, cache, cost."""
 from . import panels as p
 
 
@@ -134,10 +134,50 @@ def cache(cfg):
     return out
 
 
+BILLING_REGION = "us-east-1"  # AWS publishes the billing metric here and nowhere else
+BILLING_PERIOD = "21600"  # one data point every 6 hours
+
+
+def cost(cfg):
+    """Estimated charges this month, per day and per service. Needs billing alerts turned on in the account."""
+    budget = cfg["cost"]["monthly_budget_usd"]
+    services = cfg["cost"]["services"]
+    total = {"Currency": ["USD"]}
+    month = lambda r, dims, ident="", label="": p.cw(
+        r, "AWS/Billing", "EstimatedCharges", dims, "Maximum", BILLING_REGION, BILLING_PERIOD, label=label, ident=ident)
+    daily = lambda r, dims, ident, label: [
+        p.hidden(p.cw(r, "AWS/Billing", "EstimatedCharges", dims, "Maximum", BILLING_REGION, "86400", ident=ident)),
+        p.metric_math(chr(ord(r) + 1), f"DIFF({ident})", label, BILLING_REGION, "86400")]
+    near = p.thresholds(("green", None), ("orange", round(budget * 0.8)), ("red", budget))
+    out = [
+        p.text("# Cost\nEstimated charges so far this month, from the AWS billing metric (updated every ~6 hours; "
+               "published in us-east-1 only, once billing alerts are on). The per-day lines are the change between "
+               "days: a spike here is a bill surprise. The first day of a month shows a dip because the total resets.",
+               0, 0),
+        p.stat("Month to date (USD)", [month("A", total, label="month to date")], 0, 3, w=8, h=5,
+               unit="currencyUSD", decimals=0, steps=near, time_from="2d",
+               desc=f"Orange at 80% and red at {budget} USD, the monthly budget in the config."),
+        p.timeseries("Month to date (USD)", [month("A", total, label="month to date")], 8, 3, w=16, h=8,
+                     unit="currencyUSD", line_at=budget),
+        p.timeseries("Added per day (USD)", daily("A", total, "m1", "added per day"), 0, 11, unit="currencyUSD",
+                     desc="Day-over-day change of the month-to-date total."),
+    ]
+    targets = []
+    for i, name in enumerate(services):
+        targets += daily(chr(ord("A") + 2 * i), {"Currency": ["USD"], "ServiceName": [name]}, f"s{i}", name)
+    out.append(p.timeseries("Added per day by service (USD)", targets, 12, 11, unit="currencyUSD",
+                            desc="One line per service in the config. A new line that appears is a new cost."))
+    out.append(p.timeseries("Month to date by service (USD)",
+                            [month(chr(ord("A") + i), {"Currency": ["USD"], "ServiceName": [name]}, label=name)
+                             for i, name in enumerate(services)], 0, 19, w=24, unit="currencyUSD"))
+    return out
+
+
 DASHBOARDS = {"slo": ("Reliability (SLO)", slo, "now-30d"), "alb": ("Load balancer traffic", alb, "now-6h"),
               "ecs": ("ECS saturation", ecs, "now-6h"),
               "sqs": ("SQS queues", sqs, "now-6h"),
-              "cache": ("Cache", cache, "now-6h")}
+              "cache": ("Cache", cache, "now-6h"),
+              "cost": ("Cost", cost, "now-30d")}
 
 
 def build(cfg, key):
