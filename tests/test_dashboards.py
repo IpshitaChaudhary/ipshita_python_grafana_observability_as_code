@@ -55,3 +55,44 @@ def test_committed_dashboards_are_up_to_date():
 def test_example_config_contains_no_real_account_ids():
     text = (ROOT / "config.example.toml").read_text(encoding="utf-8")
     assert "example" in text and not any(c.isdigit() and len(w) == 12 for w in text.split() for c in w[:1])
+
+
+def _titles(d):
+    return [p["title"] for p in d["panels"]]
+
+
+def test_sqs_dashboard_has_a_stat_per_dead_letter_queue_that_turns_red_at_one():
+    d = build(CFG, "sqs")
+    dlq_panels = [p for p in d["panels"] if p["type"] == "stat"]
+    assert [p["title"] for p in dlq_panels] == [f"{q}: messages waiting" for q in CFG["sqs"]["dead_letter_queues"]]
+    steps = dlq_panels[0]["fieldConfig"]["defaults"]["thresholds"]["steps"]
+    assert steps == [{"color": "green", "value": None}, {"color": "red", "value": 1}]
+    assert dlq_panels[0]["targets"][0]["metricName"] == "ApproximateNumberOfMessagesVisible"
+
+
+def test_sqs_dashboard_has_four_panels_per_queue_and_compares_sent_with_received():
+    d = build(CFG, "sqs")
+    queue = CFG["sqs"]["queues"][0]
+    mine = [p for p in d["panels"] if p["title"].startswith(queue)]
+    assert len(mine) == 4
+    both = next(p for p in mine if p["title"].endswith("sent vs received"))
+    assert {t["metricName"] for t in both["targets"]} == {"NumberOfMessagesSent", "NumberOfMessagesReceived"}
+    for p in mine:
+        assert all(t["dimensions"] == {"QueueName": [queue]} for t in p["targets"])
+
+
+def test_sqs_panels_do_not_overlap():
+    d = build(CFG, "sqs")
+    cells = set()
+    for p in d["panels"]:
+        g = p["gridPos"]
+        mine = {(x, y) for x in range(g["x"], g["x"] + g["w"]) for y in range(g["y"], g["y"] + g["h"])}
+        assert not cells & mine, p["title"]
+        cells |= mine
+
+
+def test_sqs_dashboard_scales_with_the_config():
+    cfg = {**CFG, "sqs": {"queues": ["a", "b"], "dead_letter_queues": ["a-dlq", "b-dlq", "c-dlq", "d-dlq", "e-dlq"]}}
+    d = build(cfg, "sqs")
+    assert len([p for p in d["panels"] if p["type"] == "stat"]) == 5
+    assert len([p for p in d["panels"] if p["type"] == "timeseries"]) == 8

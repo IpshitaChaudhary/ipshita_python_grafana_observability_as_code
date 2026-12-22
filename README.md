@@ -9,6 +9,7 @@ Generate Grafana dashboards from a ~15-line TOML file instead of building them b
 | **Reliability (SLO)** | Is availability above target? How much error budget is left? How fast is it burning (1 h and 6 h)? p50/p95/p99 latency against a target |
 | **Load balancer traffic** | Requests, 4xx/5xx, p95 latency, active connections |
 | **ECS saturation** | CPU % and memory % per service |
+| **SQS queues** | Messages in each dead-letter queue (red at 1), backlog, age of the oldest message, and sent vs received per queue, so a retry storm (received far above sent) is visible at a glance |
 
 All panels read CloudWatch only: no agents to install. The SLO numbers use Grafana server-side expressions, so the maths is visible in each panel.
 

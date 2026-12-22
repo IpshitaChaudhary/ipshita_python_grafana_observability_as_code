@@ -1,0 +1,397 @@
+{
+ "uid": "obs-sqs",
+ "title": "Observability - SQS queues",
+ "tags": [
+  "observability-as-code"
+ ],
+ "schemaVersion": 39,
+ "version": 1,
+ "editable": false,
+ "refresh": "5m",
+ "timezone": "",
+ "time": {
+  "from": "now-6h",
+  "to": "now"
+ },
+ "panels": [
+  {
+   "type": "text",
+   "title": "",
+   "gridPos": {
+    "x": 0,
+    "y": 0,
+    "w": 24,
+    "h": 3
+   },
+   "options": {
+    "mode": "markdown",
+    "content": "# Queues\nDead-letter queues should stay at **0**. For each queue, *received* far above *sent* means messages are being retried: a retry storm."
+   },
+   "id": 1
+  },
+  {
+   "type": "stat",
+   "title": "example-orders-dlq: messages waiting",
+   "description": "Messages that failed too often and were moved aside. Look at one, fix the cause, redrive.",
+   "datasource": {
+    "type": "cloudwatch",
+    "uid": "cloudwatch"
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "datasource": {
+      "type": "cloudwatch",
+      "uid": "cloudwatch"
+     },
+     "queryMode": "Metrics",
+     "region": "ap-south-1",
+     "namespace": "AWS/SQS",
+     "metricName": "ApproximateNumberOfMessagesVisible",
+     "dimensions": {
+      "QueueName": [
+       "example-orders-dlq"
+      ]
+     },
+     "statistic": "Maximum",
+     "period": "300",
+     "matchExact": true,
+     "metricQueryType": 0,
+     "metricEditorMode": 0,
+     "id": "",
+     "label": "example-orders-dlq",
+     "hide": false
+    }
+   ],
+   "gridPos": {
+    "x": 0,
+    "y": 3,
+    "w": 6,
+    "h": 4
+   },
+   "options": {
+    "colorMode": "value",
+    "graphMode": "none",
+    "reduceOptions": {
+     "calcs": [
+      "lastNotNull"
+     ]
+    }
+   },
+   "fieldConfig": {
+    "defaults": {
+     "unit": "short",
+     "thresholds": {
+      "mode": "absolute",
+      "steps": [
+       {
+        "color": "green",
+        "value": null
+       },
+       {
+        "color": "red",
+        "value": 1
+       }
+      ]
+     },
+     "color": {
+      "mode": "thresholds"
+     },
+     "decimals": 0
+    },
+    "overrides": []
+   },
+   "id": 2
+  },
+  {
+   "type": "timeseries",
+   "title": "example-orders-queue backlog",
+   "description": "Messages waiting to be picked up. A line that only climbs means consumers are behind.",
+   "datasource": {
+    "type": "cloudwatch",
+    "uid": "cloudwatch"
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "datasource": {
+      "type": "cloudwatch",
+      "uid": "cloudwatch"
+     },
+     "queryMode": "Metrics",
+     "region": "ap-south-1",
+     "namespace": "AWS/SQS",
+     "metricName": "ApproximateNumberOfMessagesVisible",
+     "dimensions": {
+      "QueueName": [
+       "example-orders-queue"
+      ]
+     },
+     "statistic": "Maximum",
+     "period": "300",
+     "matchExact": true,
+     "metricQueryType": 0,
+     "metricEditorMode": 0,
+     "id": "",
+     "label": "waiting",
+     "hide": false
+    }
+   ],
+   "gridPos": {
+    "x": 0,
+    "y": 7,
+    "w": 12,
+    "h": 8
+   },
+   "options": {
+    "legend": {
+     "displayMode": "list"
+    }
+   },
+   "fieldConfig": {
+    "defaults": {
+     "unit": "short",
+     "custom": {
+      "lineWidth": 2,
+      "fillOpacity": 15,
+      "spanNulls": true
+     },
+     "color": {
+      "mode": "palette-classic"
+     }
+    },
+    "overrides": []
+   },
+   "id": 3
+  },
+  {
+   "type": "timeseries",
+   "title": "example-orders-queue age of oldest message",
+   "description": "How long the oldest message has waited. This is the delay users feel.",
+   "datasource": {
+    "type": "cloudwatch",
+    "uid": "cloudwatch"
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "datasource": {
+      "type": "cloudwatch",
+      "uid": "cloudwatch"
+     },
+     "queryMode": "Metrics",
+     "region": "ap-south-1",
+     "namespace": "AWS/SQS",
+     "metricName": "ApproximateAgeOfOldestMessage",
+     "dimensions": {
+      "QueueName": [
+       "example-orders-queue"
+      ]
+     },
+     "statistic": "Maximum",
+     "period": "300",
+     "matchExact": true,
+     "metricQueryType": 0,
+     "metricEditorMode": 0,
+     "id": "",
+     "label": "oldest",
+     "hide": false
+    }
+   ],
+   "gridPos": {
+    "x": 12,
+    "y": 7,
+    "w": 12,
+    "h": 8
+   },
+   "options": {
+    "legend": {
+     "displayMode": "list"
+    }
+   },
+   "fieldConfig": {
+    "defaults": {
+     "unit": "s",
+     "custom": {
+      "lineWidth": 2,
+      "fillOpacity": 15,
+      "spanNulls": true
+     },
+     "color": {
+      "mode": "palette-classic"
+     }
+    },
+    "overrides": []
+   },
+   "id": 4
+  },
+  {
+   "type": "timeseries",
+   "title": "example-orders-queue sent vs received",
+   "description": "Received well above sent = the same messages come back again and again.",
+   "datasource": {
+    "type": "cloudwatch",
+    "uid": "cloudwatch"
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "datasource": {
+      "type": "cloudwatch",
+      "uid": "cloudwatch"
+     },
+     "queryMode": "Metrics",
+     "region": "ap-south-1",
+     "namespace": "AWS/SQS",
+     "metricName": "NumberOfMessagesSent",
+     "dimensions": {
+      "QueueName": [
+       "example-orders-queue"
+      ]
+     },
+     "statistic": "Sum",
+     "period": "300",
+     "matchExact": true,
+     "metricQueryType": 0,
+     "metricEditorMode": 0,
+     "id": "",
+     "label": "sent",
+     "hide": false
+    },
+    {
+     "refId": "B",
+     "datasource": {
+      "type": "cloudwatch",
+      "uid": "cloudwatch"
+     },
+     "queryMode": "Metrics",
+     "region": "ap-south-1",
+     "namespace": "AWS/SQS",
+     "metricName": "NumberOfMessagesReceived",
+     "dimensions": {
+      "QueueName": [
+       "example-orders-queue"
+      ]
+     },
+     "statistic": "Sum",
+     "period": "300",
+     "matchExact": true,
+     "metricQueryType": 0,
+     "metricEditorMode": 0,
+     "id": "",
+     "label": "received",
+     "hide": false
+    }
+   ],
+   "gridPos": {
+    "x": 0,
+    "y": 15,
+    "w": 12,
+    "h": 8
+   },
+   "options": {
+    "legend": {
+     "displayMode": "list"
+    }
+   },
+   "fieldConfig": {
+    "defaults": {
+     "unit": "short",
+     "custom": {
+      "lineWidth": 2,
+      "fillOpacity": 15,
+      "spanNulls": true
+     },
+     "color": {
+      "mode": "palette-classic"
+     }
+    },
+    "overrides": []
+   },
+   "id": 5
+  },
+  {
+   "type": "timeseries",
+   "title": "example-orders-queue deleted (finished)",
+   "description": "Messages processed successfully. Compare with sent.",
+   "datasource": {
+    "type": "cloudwatch",
+    "uid": "cloudwatch"
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "datasource": {
+      "type": "cloudwatch",
+      "uid": "cloudwatch"
+     },
+     "queryMode": "Metrics",
+     "region": "ap-south-1",
+     "namespace": "AWS/SQS",
+     "metricName": "NumberOfMessagesDeleted",
+     "dimensions": {
+      "QueueName": [
+       "example-orders-queue"
+      ]
+     },
+     "statistic": "Sum",
+     "period": "300",
+     "matchExact": true,
+     "metricQueryType": 0,
+     "metricEditorMode": 0,
+     "id": "",
+     "label": "deleted",
+     "hide": false
+    }
+   ],
+   "gridPos": {
+    "x": 12,
+    "y": 15,
+    "w": 12,
+    "h": 8
+   },
+   "options": {
+    "legend": {
+     "displayMode": "list"
+    }
+   },
+   "fieldConfig": {
+    "defaults": {
+     "unit": "short",
+     "custom": {
+      "lineWidth": 2,
+      "fillOpacity": 15,
+      "spanNulls": true
+     },
+     "color": {
+      "mode": "palette-classic"
+     }
+    },
+    "overrides": []
+   },
+   "id": 6
+  }
+ ],
+ "links": [
+  {
+   "title": "Reliability (SLO)",
+   "type": "link",
+   "url": "/d/obs-slo"
+  },
+  {
+   "title": "Load balancer traffic",
+   "type": "link",
+   "url": "/d/obs-alb"
+  },
+  {
+   "title": "ECS saturation",
+   "type": "link",
+   "url": "/d/obs-ecs"
+  },
+  {
+   "title": "SQS queues",
+   "type": "link",
+   "url": "/d/obs-sqs"
+  }
+ ]
+}

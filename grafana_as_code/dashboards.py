@@ -1,4 +1,4 @@
-"""The three dashboards: SLO / error budget, load balancer traffic, ECS saturation."""
+"""The dashboards: SLO / error budget, load balancer traffic, ECS saturation, SQS queues."""
 from . import panels as p
 
 
@@ -69,8 +69,36 @@ def ecs(cfg):
     return out
 
 
+def sqs(cfg):
+    """Queue health. Dead-letter queues first: anything in one is work that failed for good."""
+    region, queues, dlqs = cfg["aws"]["region"], cfg["sqs"]["queues"], cfg["sqs"]["dead_letter_queues"]
+    q = lambda r, name, metric, stat, label="", period="300": p.cw(
+        r, "AWS/SQS", metric, {"QueueName": [name]}, stat, region, period, label=label or metric)
+    out = [p.text("# Queues\nDead-letter queues should stay at **0**. For each queue, *received* far above *sent* "
+                  "means messages are being retried: a retry storm.", 0, 0)]
+    stuck = p.thresholds(("green", None), ("red", 1))
+    for i, name in enumerate(dlqs):
+        out.append(p.stat(f"{name}: messages waiting", [q("A", name, "ApproximateNumberOfMessagesVisible", "Maximum", name)],
+                          (i % 4) * 6, 3 + (i // 4) * 4, h=4, steps=stuck, decimals=0,
+                          desc="Messages that failed too often and were moved aside. Look at one, fix the cause, redrive."))
+    top = 3 + ((len(dlqs) + 3) // 4) * 4
+    for i, name in enumerate(queues):
+        y = top + i * 16
+        out.append(p.timeseries(f"{name} backlog", [q("A", name, "ApproximateNumberOfMessagesVisible", "Maximum", "waiting")],
+                                0, y, desc="Messages waiting to be picked up. A line that only climbs means consumers are behind."))
+        out.append(p.timeseries(f"{name} age of oldest message", [q("A", name, "ApproximateAgeOfOldestMessage", "Maximum", "oldest")],
+                                12, y, unit="s", desc="How long the oldest message has waited. This is the delay users feel."))
+        out.append(p.timeseries(f"{name} sent vs received", [q("A", name, "NumberOfMessagesSent", "Sum", "sent"),
+                                                              q("B", name, "NumberOfMessagesReceived", "Sum", "received")],
+                                0, y + 8, desc="Received well above sent = the same messages come back again and again."))
+        out.append(p.timeseries(f"{name} deleted (finished)", [q("A", name, "NumberOfMessagesDeleted", "Sum", "deleted")],
+                                12, y + 8, desc="Messages processed successfully. Compare with sent."))
+    return out
+
+
 DASHBOARDS = {"slo": ("Reliability (SLO)", slo, "now-30d"), "alb": ("Load balancer traffic", alb, "now-6h"),
-              "ecs": ("ECS saturation", ecs, "now-6h")}
+              "ecs": ("ECS saturation", ecs, "now-6h"),
+              "sqs": ("SQS queues", sqs, "now-6h")}
 
 
 def build(cfg, key):

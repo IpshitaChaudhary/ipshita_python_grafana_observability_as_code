@@ -298,6 +298,11 @@
    "title": "ECS saturation",
    "type": "link",
    "url": "/d/obs-ecs"
+  },
+  {
+   "title": "SQS queues",
+   "type": "link",
+   "url": "/d/obs-sqs"
   }
  ]
 }
